@@ -171,6 +171,20 @@ nav a:focus-visible {
   gap: 16px;
 }
 
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.error {
+  color: #a12626;
+  font-weight: bold;
+}
+
+#api-records .card {
+  overflow-wrap: anywhere;
+}
+
 img {
   max-width: 100%;
   height: auto;

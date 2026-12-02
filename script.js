@@ -1,3 +1,5 @@
+const API_URL = "https://jsonplaceholder.typicode.com/comments?postId=1";
+
 const staticCard = document.querySelector("#mood-history .card");
 
 if (staticCard) {
@@ -114,13 +116,15 @@ const moodToLabel = (mood) => {
 console.log("Настрій:", moodToLabel(moodEntries[0].mood));
 
 // Створює та відображає картки настрою на основі масиву записів.
-function renderMoodHistory(entries) {
-  listContainer.innerHTML = "";
+function renderMoodHistory(entries, container = listContainer) {
+  container.innerHTML = "";
 
   for (const entry of entries) {
     const card = document.createElement("article");
 
-    card.dataset.mood = entry.mood;
+    if (entry.mood) {
+      card.dataset.mood = entry.mood;
+    }
     card.classList.add("card");
 
     const moodLabel = moodToLabel(entry.mood);
@@ -138,15 +142,66 @@ function renderMoodHistory(entries) {
     }
 
     const dateTitle = document.createElement("h3");
-    dateTitle.textContent = entry.date;
+    dateTitle.textContent = entry.date || entry.title;
 
     const note = document.createElement("p");
     note.textContent = entry.note;
 
     card.append(dateTitle, note);
-    listContainer.append(card);
+
+    if (entry.email) {
+      const email = document.createElement("p");
+      email.textContent = entry.email;
+      card.append(email);
+    }
+
+    container.append(card);
   }
 }
 renderMoodHistory(moodEntries);
 const averageMoodElement = document.querySelector("#avg-mood");
 averageMoodElement.textContent = "Середній настрій: " + averageMood;
+
+const apiList = document.querySelector("#api-records");
+const apiStatus = document.querySelector("#api-status");
+const apiError = document.querySelector("#api-error");
+const refreshButton = document.querySelector("#refresh-button");
+
+function showLoading(isLoading) {
+  apiStatus.textContent = isLoading ? "Завантаження…" : "";
+  refreshButton.disabled = isLoading;
+}
+
+// Завантажує записи настрою з API JSONPlaceholder (https://jsonplaceholder.typicode.com/comments?postId=1).
+async function loadData() {
+  showLoading(true);
+  apiError.textContent = "";
+  apiList.innerHTML = "";
+
+  try {
+    const response = await fetch(API_URL, { cache: "no-store" });
+
+    if (!response.ok) {
+      throw new Error(`Сервер відповів кодом ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log(data);
+
+    const apiEntries = data.map((item) => ({
+      title: item.name,
+      note: item.body,
+      email: item.email,
+    }));
+
+    renderMoodHistory(apiEntries, apiList);
+  } catch (error) {
+    apiError.textContent = "Записи тимчасово недоступні";
+    console.error(error);
+  } finally {
+    showLoading(false);
+  }
+}
+
+refreshButton.addEventListener("click", loadData);
+loadData();
