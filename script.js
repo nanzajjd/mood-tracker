@@ -1,11 +1,5 @@
 const API_URL = "https://jsonplaceholder.typicode.com/comments?postId=1";
 
-const staticCard = document.querySelector("#mood-history .card");
-
-if (staticCard) {
-  staticCard.remove();
-}
-
 console.log("script.js підключено");
 const moodEntries = [
   {
@@ -35,7 +29,6 @@ const moodEntries = [
   },
 ];
 
-const listContainer = document.querySelector("#mood-history");
 const form = document.querySelector("#mood-form");
 
 // Обробляє надсилання форми без перезавантаження: зчитує поля, додає новий запис у масив, перемальовує список і очищає форму.
@@ -49,11 +42,9 @@ form.addEventListener("submit", (event) => {
     mood: mood,
     note: note,
   };
-  moodEntries.push(newEntry);
-  renderMoodHistory(moodEntries);
+  document.dispatchEvent(new CustomEvent("mood-added", { detail: newEntry }));
   form.reset();
   noteCounter.textContent = 200;
-  console.log(moodEntries);
 });
 
 const moodInput = document.querySelector("#mood");
@@ -115,8 +106,9 @@ const moodToLabel = (mood) => {
 
 console.log("Настрій:", moodToLabel(moodEntries[0].mood));
 
-// Створює та відображає картки настрою на основі масиву записів.
-function renderMoodHistory(entries, container = listContainer) {
+// Ручний рендер історії записів замінено React-компонентом MoodEntry (js/mood-list.jsx).
+// Функція лишилась лише для блоку записів з API (практикум 9).
+function renderMoodHistory(entries, container) {
   container.innerHTML = "";
 
   for (const entry of entries) {
@@ -158,7 +150,6 @@ function renderMoodHistory(entries, container = listContainer) {
     container.append(card);
   }
 }
-renderMoodHistory(moodEntries);
 const averageMoodElement = document.querySelector("#avg-mood");
 averageMoodElement.textContent = "Середній настрій: " + averageMood;
 
