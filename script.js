@@ -29,6 +29,101 @@ const moodEntries = [
   },
 ];
 
+// Практикум 11. Модель запису: { id, date, mood (1-5), note }; id призначає IndexedDB (autoIncrement).
+const STORAGE_KEY = "moodEntries";
+const DB_NAME = "MoodTrackerDB";
+const STORE_NAME = "moodEntries";
+
+// Синхронно зберігає копію записів у localStorage (там лише рядки, тому JSON.stringify).
+function saveToLocalStorage(items) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+}
+
+// Читає записи з localStorage; якщо дані пошкоджені, повертає порожній список замість помилки.
+function loadFromLocalStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (error) {
+    console.error("Пошкоджені дані в localStorage:", error);
+    return [];
+  }
+}
+
+// Відкриває базу версії 1; сховище moodEntries створюється лише в onupgradeneeded.
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+
+    request.onupgradeneeded = (event) => {
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+// Додає запис у транзакції readwrite; put без id створює новий запис, з наявним id — оновлює його.
+async function addItem(item) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).put(item);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+// Оновлення — той самий put із тим самим id, тому дубліката не буде.
+function updateItem(item) {
+  return addItem(item);
+}
+
+// Повертає всю історію записів у транзакції readonly.
+async function getAllItems() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const request = tx.objectStore(STORE_NAME).getAll();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+// Видаляє запис за id у транзакції readwrite.
+async function deleteItem(id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+// Одноразова міграція: якщо сховище порожнє, переносить записи з localStorage
+// (або початкові записи з практикуму 6) і ставить прапорець migrated, щоб не дублювати їх.
+async function migrateFromLocalStorage() {
+  if (localStorage.getItem("migrated") === "true") {
+    return;
+  }
+
+  const stored = await getAllItems();
+  if (stored.length === 0) {
+    const saved = loadFromLocalStorage();
+    const source = saved.length > 0 ? saved : moodEntries;
+    for (const entry of source) {
+      await addItem({ date: entry.date, mood: entry.mood, note: entry.note });
+    }
+  }
+
+  localStorage.setItem("migrated", "true");
+}
+
 const form = document.querySelector("#mood-form");
 
 // Обробляє надсилання форми без перезавантаження: зчитує поля, додає новий запис у масив, перемальовує список і очищає форму.
@@ -152,6 +247,15 @@ function renderMoodHistory(entries, container) {
 }
 const averageMoodElement = document.querySelector("#avg-mood");
 averageMoodElement.textContent = "Середній настрій: " + averageMood;
+
+// Підсумок перераховується з даних сховища щоразу, коли список записів змінюється.
+const totalElement = document.querySelector("aside p");
+document.addEventListener("mood-entries-changed", (event) => {
+  const entries = event.detail;
+  const average = entries.length > 0 ? Math.round(calculateAverageMood(entries) * 10) / 10 : "-";
+  totalElement.textContent = "Усього записів: " + entries.length;
+  averageMoodElement.textContent = "Середній настрій: " + average;
+});
 
 const apiList = document.querySelector("#api-records");
 const apiStatus = document.querySelector("#api-status");
