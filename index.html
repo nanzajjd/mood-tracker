@@ -6,18 +6,20 @@
     <title>Трекер настрою</title>
     <link rel="stylesheet" href="css/style.css" />
     <script src="script.js" defer></script>
+    <script src="js/router.js" defer></script>
   </head>
   <body>
     <header>
       <h1>Трекер настрою</h1>
       <nav>
-        <a href="#mark-mood">Відмітити настрій</a>
-        <a href="#history">Історія записів</a>
+        <a href="#/" data-link>Відмітити настрій</a>
+        <a href="#/history" data-link>Історія записів</a>
+        <a href="#/stats" data-link>Статистика</a>
       </nav>
     </header>
 
     <div class="layout">
-      <main>
+      <main id="app">
         <section id="mark-mood">
           <h2>Відмітити настрій</h2>
           <form id="mood-form">
@@ -54,6 +56,11 @@
           <h2>Історія записів</h2>
 
           <div id="mood-history" class="cards"></div>
+        </section>
+
+        <section id="stats">
+          <h2>Статистика настрою</h2>
+          <p id="stats-summary"></p>
         </section>
 
         <section id="chart-section">

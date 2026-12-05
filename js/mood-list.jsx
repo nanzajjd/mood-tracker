@@ -1,7 +1,7 @@
 // Обрано React 18: компоненти — це звичайні функції, а стан змінюється лише через useState,
 // тож добре видно, як нові дані автоматично перемальовують інтерфейс.
 
-function MoodEntry({ date, mood, note, onDelete }) {
+function MoodEntry({ id, date, mood, note, onDelete }) {
   const emojis = ["😢", "🙁", "😐", "🙂", "😄"];
   const labels = ["Дуже сумний", "Сумний", "Спокійний", "Веселий", "Дуже веселий"];
   const classes = ["very-sad", "sad", "calm", "happy", "very-happy"];
@@ -9,7 +9,11 @@ function MoodEntry({ date, mood, note, onDelete }) {
 
   return (
     <article className={"card card--" + classes[mood - 1]} data-mood={mood}>
-      <h3>{date}</h3>
+      <h3>
+        <a href={"#/history/" + id} data-link>
+          {date}
+        </a>
+      </h3>
       <p>
         {emoji} {labels[mood - 1]}
       </p>
@@ -25,7 +29,8 @@ function MoodEntry({ date, mood, note, onDelete }) {
 let indexedDbAvailable = true;
 
 function MoodHistory() {
-  const [entries, setEntries] = React.useState([]);
+  // null — дані ще не завантажені з IndexedDB (практикум 13: сторінки статистики й деталей чекають на них).
+  const [entries, setEntries] = React.useState(null);
   const [error, setError] = React.useState("");
 
   // Список на екрані завжди будується з даних IndexedDB (getAllItems), копія — в localStorage.
@@ -72,7 +77,7 @@ function MoodHistory() {
         await addItem(event.detail);
         await reload();
       } else {
-        changeWithoutDb((current) => [...current, { ...event.detail, id: Date.now() }]);
+        changeWithoutDb((current) => [...(current || []), { ...event.detail, id: Date.now() }]);
       }
     }
 
@@ -83,7 +88,9 @@ function MoodHistory() {
 
   // Повідомляє решту сторінки (підсумок) про новий стан списку.
   React.useEffect(() => {
-    document.dispatchEvent(new CustomEvent("mood-entries-changed", { detail: entries }));
+    if (entries) {
+      document.dispatchEvent(new CustomEvent("mood-entries-changed", { detail: entries }));
+    }
   }, [entries]);
 
   return (
@@ -93,9 +100,10 @@ function MoodHistory() {
           {error}
         </p>
       )}
-      {entries.map((entry) => (
+      {(entries || []).map((entry) => (
         <MoodEntry
           key={entry.id}
+          id={entry.id}
           date={entry.date}
           mood={entry.mood}
           note={entry.note}
@@ -106,4 +114,5 @@ function MoodHistory() {
   );
 }
 
-ReactDOM.createRoot(document.getElementById("mood-history")).render(<MoodHistory />);
+// Контейнер береться з router.js: секція історії може бути не в DOM, якщо відкрито іншу сторінку.
+ReactDOM.createRoot(historyContainer).render(<MoodHistory />);

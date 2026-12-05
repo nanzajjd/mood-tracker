@@ -290,3 +290,17 @@ img {
   border: 1px solid #cbbdd4;
   border-radius: 12px;
 }
+
+nav a.active {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.card h3 a {
+  color: inherit;
+}
+
+.card--detail {
+  max-width: 600px;
+  margin-bottom: 16px;
+}
