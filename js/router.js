@@ -62,19 +62,37 @@ function renderEntryDetail(params) {
     return;
   }
 
+  // Практикум 15. Раніше ця сторінка збиралась рядком через innerHTML, і нотатка
+  // <img src=x onerror="alert('XSS')"> виконувалась як HTML (XSS). Тепер елементи створюються
+  // через createElement, а дані користувача записуються лише через textContent.
   const page = document.createElement("section");
-  page.innerHTML = `
-    <h2>Запис від ${entry.date}</h2>
-    <article class="card card--detail" data-mood="${entry.mood}">
-      <p>Настрій: ${entry.mood} з 5 (${moodToLabel(entry.mood)})</p>
-      <p>Нотатка: ${entry.note}</p>
-    </article>
-    <p><a href="#/history" data-link>← До історії записів</a></p>
-  `;
+
+  const title = document.createElement("h2");
+  title.textContent = "Запис від " + entry.date;
+
+  const card = document.createElement("article");
+  card.className = "card card--detail";
+  card.dataset.mood = entry.mood;
+
+  const mood = document.createElement("p");
+  mood.textContent = "Настрій: " + entry.mood + " з 5 (" + moodToLabel(entry.mood) + ")";
+
+  const note = document.createElement("p");
+  note.textContent = "Нотатка: " + entry.note;
+
+  const back = document.createElement("a");
+  back.href = "#/history";
+  back.dataset.link = "";
+  back.textContent = "← До історії записів";
+  const backParagraph = document.createElement("p");
+  backParagraph.append(back);
+
+  card.append(mood, note);
+  page.append(title, card, backParagraph);
   showPage(page);
 }
 
-// Розмітка тут статична, без даних користувача.
+// Практикум 15: innerHTML тут залишено свідомо — розмітка статична, без даних користувача чи API.
 function renderNotFound() {
   const page = document.createElement("section");
   page.innerHTML = `
