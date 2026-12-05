@@ -56,6 +56,12 @@
           <div id="mood-history" class="cards"></div>
         </section>
 
+        <section id="chart-section">
+          <h2>Графік настрою</h2>
+          <canvas id="mood-chart" width="600" height="260" aria-label="Графік динаміки настрою за останні записи"></canvas>
+          <button id="chart-replay" type="button">Повторити анімацію</button>
+        </section>
+
         <section id="api-section">
           <h2>Записи з API</h2>
           <button id="refresh-button" type="button">Оновити</button>
@@ -77,6 +83,7 @@
     </footer>
 
     <script src="js/app.js"></script>
+    <script src="js/mood-chart.js"></script>
     <script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
     <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
     <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>

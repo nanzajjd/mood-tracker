@@ -279,3 +279,14 @@ img {
     margin: 0;
   }
 }
+
+#mood-chart {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  margin-bottom: 12px;
+  background-color: #ffffff;
+  border: 1px solid #cbbdd4;
+  border-radius: 12px;
+}
