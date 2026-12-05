@@ -2,3 +2,4 @@
 .vscode/
 CLAUDE.md
 lab-tools/
+node_modules/

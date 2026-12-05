@@ -1,4 +1,5 @@
-const API_URL = "https://jsonplaceholder.typicode.com/comments?postId=1";
+// Практикум 14: замість JSONPlaceholder — власний локальний сервер (server/server.js), останні 5 записів.
+const API_URL = "/api/mood-entries?limit=5";
 
 console.log("script.js підключено");
 const moodEntries = [
@@ -267,7 +268,7 @@ function showLoading(isLoading) {
   refreshButton.disabled = isLoading;
 }
 
-// Завантажує записи настрою з API JSONPlaceholder (https://jsonplaceholder.typicode.com/comments?postId=1).
+// Завантажує демо-записи настрою з локального сервера; обробка помилок та сама, що в практикумі 9.
 async function loadData() {
   showLoading(true);
   apiError.textContent = "";
@@ -283,13 +284,8 @@ async function loadData() {
     const data = await response.json();
     console.log(data);
 
-    const apiEntries = data.map((item) => ({
-      title: item.name,
-      note: item.body,
-      email: item.email,
-    }));
-
-    renderMoodHistory(apiEntries, apiList);
+    // Сервер віддає записи в тій самій формі { id, date, mood, note }, тож перетворення полів не потрібне.
+    renderMoodHistory(data, apiList);
   } catch (error) {
     apiError.textContent = "Записи тимчасово недоступні";
     console.error(error);

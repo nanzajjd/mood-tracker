@@ -1,0 +1,14 @@
+{
+  "name": "mood-tracker-server",
+  "version": "1.0.0",
+  "description": "Локальний сервер трекера настрою: статичні файли та GET /api/mood-entries",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
